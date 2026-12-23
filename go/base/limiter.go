@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-var DefaultLimiter = NewLimiter(1000, 5)
+var DefaultLimiter = NewLimiter(1000, 50)
 
 // Limiter 限流
 type Limiter struct {

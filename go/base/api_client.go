@@ -11,7 +11,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -63,7 +63,7 @@ func (api *ApiClient) DoRequest(option *RequestOption) (responseBody []byte, err
 	}
 	request.Header.Set("Authorization", fmt.Sprintf("Bearer %s", api.ApiKey))
 	request.Header.Set("Content-type", "application/json;charset=utf-8")
-	if option.Query != nil && len(option.Query) > 0 {
+	if len(option.Query) > 0 {
 		values := new(url.Values)
 		for k, v := range option.Query {
 			values.Add(k, v)
@@ -79,10 +79,10 @@ func (api *ApiClient) DoRequest(option *RequestOption) (responseBody []byte, err
 	}
 	defer response.Body.Close()
 
-	responseBody, err = ioutil.ReadAll(response.Body)
+	responseBody, err = io.ReadAll(response.Body)
 
 	if response.StatusCode != http.StatusOK {
-		err = fmt.Errorf("request fail, response code: %d, response body: %s", response.StatusCode, string(responseBody))
+		err = NewAPIError(response.StatusCode, responseBody)
 	}
 	return
 }

@@ -7,8 +7,9 @@
 package jdy
 
 import (
-	"api-demo/base"
 	"testing"
+
+	"github.com/jiandaoyun/api-demo/go/base"
 )
 
 var AppId = ""

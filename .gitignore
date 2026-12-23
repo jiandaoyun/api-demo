@@ -7,3 +7,6 @@ node_modules/
 # c# build
 obj/
 bin/
+
+# java build
+target/

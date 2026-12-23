@@ -7,8 +7,9 @@
 package jdy
 
 import (
-	"api-demo/base"
 	"testing"
+
+	"github.com/jiandaoyun/api-demo/go/base"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -101,6 +102,22 @@ func TestFormDataApi(t *testing.T) {
 
 	t.Run("BatchDataRemove", func(t *testing.T) {
 		response, err := api.BatchDataRemove(AppId, EntryId, DataIds)
+		if err != nil {
+			t.Error(err)
+		} else {
+			assert.Equal(t, "success", response.Status)
+			assert.Equal(t, 2, response.SuccessCount)
+			t.Log(base.JsonIndentString(response))
+		}
+	})
+
+	t.Run("BatchDataHardRemove", func(t *testing.T) {
+		createResp, err := api.BatchDataCreate(AppId, EntryId,
+			[]map[string]interface{}{emptyData, emptyData}, map[string]interface{}{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		response, err := api.BatchDataHardRemove(AppId, EntryId, createResp.SuccessIds)
 		if err != nil {
 			t.Error(err)
 		} else {

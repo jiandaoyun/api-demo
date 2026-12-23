@@ -8,7 +8,9 @@ package model
 
 // Response 请求结果
 type Response struct {
-	Status string `json:"status"`
+	Status  string `json:"status"`
+	Code    int    `json:"code"`
+	Message string `json:"message"`
 }
 
 // BatchResponse 批量请求结果
