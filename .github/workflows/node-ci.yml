@@ -1,0 +1,134 @@
+name: Node CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'node/**'
+      - '.github/workflows/node-ci.yml'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'node/**'
+      - '.github/workflows/node-ci.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: '测试通过后发布到 npm'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: node
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'node/package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Pack tarball for compatibility check
+        run: |
+          mkdir -p ../pack
+          npm pack --pack-destination ../pack
+
+      - name: Upload tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: node-package
+          path: pack/*.tgz
+          retention-days: 1
+
+  compat:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup Node.js 14.18.2
+        uses: actions/setup-node@v4
+        with:
+          node-version: '14.18.2'
+
+      - name: Download tarball
+        uses: actions/download-artifact@v4
+        with:
+          name: node-package
+          path: pack
+
+      - name: Verify install and runtime on Node 14.18.2
+        run: |
+          mkdir -p /tmp/compat-test
+          cd /tmp/compat-test
+          npm init -y
+          npm install "$GITHUB_WORKSPACE"/pack/*.tgz
+          node -e "
+            const assert = require('assert');
+            const pkgName = Object.keys(require('./package.json').dependencies)[0];
+            const sdk = require(pkgName);
+            const expected = [
+              'ApiClient', 'APIError', 'createAPIError', 'Limiter', 'defaultLimiter', 'sleep',
+              'AppApiClient', 'FormApiClient', 'FormDataApiClient', 'FileApiClient', 'WorkflowApiClient',
+              'DeptApiClient', 'MemberApiClient', 'ExternalMemberApiClient',
+              'RoleApiClient', 'RoleGroupApiClient', 'CorpCoopApiClient',
+              'CorpUsageApiClient', 'AuditLogApiClient'
+            ];
+            for (const name of expected) {
+              assert.ok(sdk[name], 'Missing export: ' + name);
+            }
+            const err = sdk.createAPIError(400, { code: 8304, msg: 'rate limit' });
+            assert.ok(err instanceof sdk.APIError);
+            assert.strictEqual(err.statusCode, 400);
+            assert.strictEqual(err.code, 8304);
+            assert.strictEqual(err.message, 'rate limit');
+            const client = new sdk.AppApiClient('key', 'https://api.jiandaoyun.com/api');
+            assert.strictEqual(client.defaultVersion, 'v5');
+            console.log('Node', process.version, 'compat verified:', expected.length, 'exports');
+          "
+
+  publish:
+    needs: [test, compat]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: node
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+          cache-dependency-path: 'node/package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public

@@ -3,6 +3,7 @@
 
 # node dependecies
 node_modules/
+dist/
 
 # c# build
 obj/

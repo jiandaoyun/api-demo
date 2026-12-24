@@ -42,8 +42,7 @@ export async function sleep(time) {
 }
 
 /**
- * 以1s限制5次为例, 创建长度为5的数组
- * 请求之间, 1和5,2和6,3和7,4和8, 5和9的差距 > 1s
- * 任意1s内都不可能出现6个请求.
+ * 以1s限制50次为例, 创建长度为50的数组
+ * 任意1s内都不可能出现超过50个请求.
  */
-export let defaultLimiter = new Limiter(1000, 5);
+export let defaultLimiter = new Limiter(1000, 50);

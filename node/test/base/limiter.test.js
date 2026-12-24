@@ -11,14 +11,15 @@ export const limiterTest = 'limiterTest';
 describe('limiter test', () => {
     test('max speed', async () => {
         let count = 0;
-        for (let i = 0; i < 15; i++) {
+        for (let i = 0; i < 60; i++) {
             defaultLimiter.tryBeforeRun().then(() => {
                 console.log(new Date());
                 count++;
             });
         }
-        await sleep(2100);// 15个满速情况需要2s即可(0,1,2s)
+        await sleep(1200); // 60个满速情况需要约1s（50次/秒）
         console.log('total run:', count);
+        expect(count).toEqual(60);
     });
 
     test('slow speed', async () => {

@@ -5,6 +5,7 @@
  */
 
 import { ApiClient } from '../../base/api_client';
+import { createAPIError } from '../../base/error';
 import FormData from 'form-data';
 import axios from 'axios';
 import { FORM_BASE_PATH } from '../../constants/http_constant';
@@ -50,7 +51,15 @@ export class FileApiClient extends ApiClient {
             url,
             data: formData
         };
-        const response = await axios(axiosRequestConfig);
-        return response.data;
+        try {
+            const response = await axios(axiosRequestConfig);
+            return response.data;
+        } catch (e) {
+            if (e.response) {
+                const { status, data, statusText } = e.response;
+                throw createAPIError(status, data, statusText);
+            }
+            throw e;
+        }
     }
 }

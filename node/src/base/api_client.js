@@ -8,6 +8,7 @@ import _ from 'lodash';
 import axios from 'axios';
 import qs from 'querystring';
 import { defaultLimiter } from './limiter';
+import { createAPIError } from './error';
 
 
 export class ApiClient {
@@ -53,10 +54,8 @@ export class ApiClient {
         } catch (e) {
             response = e.response;
             if (response) {
-                const { status, data } = response;
-                if (status && status > 200 && data.code && data.msg) {
-                    throw new Error(`请求错误！Error Code: ${data.code}, Error Msg: ${data.msg}`);
-                }
+                const { status, data, statusText } = response;
+                throw createAPIError(status, data, statusText);
             }
             throw e;
         }
