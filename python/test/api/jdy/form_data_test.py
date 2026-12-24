@@ -1,14 +1,14 @@
 import unittest
 from unittest.mock import patch
 
-from src.constants.http_constant import HttpConstant
-from src.model.form.form_data_create_param import FormDataCreateParam
-from src.model.form.form_data_update_param import FormDataUpdateParam
-from src.model.form.form_data_delete_param import FormDataDeleteParam
-from src.model.form.form_data_batch_create_param import FormDataBatchCreateParam
-from src.model.form.form_data_query_param import FormDataQueryParam
-from src.model.form.form_data_batch_update_param import FormDataBatchUpdateParam
-from src.api.jdy.form_data import FormDataApiClient
+from jiandaoyun_api_demo.constants.http_constant import HttpConstant
+from jiandaoyun_api_demo.model.form.form_data_create_param import FormDataCreateParam
+from jiandaoyun_api_demo.model.form.form_data_update_param import FormDataUpdateParam
+from jiandaoyun_api_demo.model.form.form_data_delete_param import FormDataDeleteParam
+from jiandaoyun_api_demo.model.form.form_data_batch_create_param import FormDataBatchCreateParam
+from jiandaoyun_api_demo.model.form.form_data_query_param import FormDataQueryParam
+from jiandaoyun_api_demo.model.form.form_data_batch_update_param import FormDataBatchUpdateParam
+from jiandaoyun_api_demo.api.jdy.form_data import FormDataApiClient
 
 formDataApiClient = FormDataApiClient(HttpConstant.API_KEY, HttpConstant.HOST)
 
@@ -154,6 +154,19 @@ class TestSendEmail(unittest.TestCase):
         self.assertEqual(request_param.data.app_id, HttpConstant.APP_ID)
         self.assertEqual(request_param.data.entry_id, HttpConstant.ENTRY_ID)
         self.assertEqual(request_param.path, "/v5/app/entry/data/batch_delete")
+        self.assertEqual(request_param.data.data_ids, data_ids)
+
+
+    # 测试 硬删除多条数据接口
+    @patch.object(formDataApiClient, 'send_post')
+    def test_batch_data_hard_remove(self, mock_send_post):
+        form_data_delete_param = FormDataDeleteParam(HttpConstant.APP_ID, HttpConstant.ENTRY_ID)
+        form_data_delete_param.setDataIds(data_ids)
+        formDataApiClient.batchDataHardRemove(form_data_delete_param)
+        request_param = mock_send_post.call_args[0][0]
+        self.assertEqual(request_param.data.app_id, HttpConstant.APP_ID)
+        self.assertEqual(request_param.data.entry_id, HttpConstant.ENTRY_ID)
+        self.assertEqual(request_param.path, "/v5/app/entry/data/batch_hard_delete")
         self.assertEqual(request_param.data.data_ids, data_ids)
 
 

@@ -1,11 +1,11 @@
-from src.constants.http_constant import HttpConstant
-from src.model.form.form_data_create_param import FormDataCreateParam
-from src.model.form.form_data_update_param import FormDataUpdateParam
-from src.model.form.form_data_delete_param import FormDataDeleteParam
-from src.model.form.form_data_batch_create_param import FormDataBatchCreateParam
-from src.model.form.form_data_query_param import FormDataQueryParam
-from src.model.form.form_data_batch_update_param import FormDataBatchUpdateParam
-from src.api.jdy.form_data import FormDataApiClient
+from jiandaoyun_api_demo.constants.http_constant import HttpConstant
+from jiandaoyun_api_demo.model.form.form_data_create_param import FormDataCreateParam
+from jiandaoyun_api_demo.model.form.form_data_update_param import FormDataUpdateParam
+from jiandaoyun_api_demo.model.form.form_data_delete_param import FormDataDeleteParam
+from jiandaoyun_api_demo.model.form.form_data_batch_create_param import FormDataBatchCreateParam
+from jiandaoyun_api_demo.model.form.form_data_query_param import FormDataQueryParam
+from jiandaoyun_api_demo.model.form.form_data_batch_update_param import FormDataBatchUpdateParam
+from jiandaoyun_api_demo.api.jdy.form_data import FormDataApiClient
 
 formDataApiClient = FormDataApiClient(HttpConstant.API_KEY, HttpConstant.HOST)
 
@@ -121,6 +121,14 @@ def batchDataRemove():
     print('batchDataRemove result:', result)
 
 
+# 测试 硬删除多条数据接口
+def batchDataHardRemove(hard_delete_ids):
+    form_data_delete_param = FormDataDeleteParam(HttpConstant.APP_ID, HttpConstant.ENTRY_ID)
+    form_data_delete_param.setDataIds(hard_delete_ids)
+    result = formDataApiClient.batchDataHardRemove(form_data_delete_param)
+    print('batchDataHardRemove result:', result)
+
+
 # 测试 更新多条数据接口
 def batchDataUpdate():
     form_data_batch_update_param = FormDataBatchUpdateParam(HttpConstant.APP_ID, HttpConstant.ENTRY_ID)
@@ -146,3 +154,7 @@ if __name__ == '__main__':
     batchDataUpdate()
     batchDataQuery()
     batchDataRemove()
+
+    # 硬删除批量测试
+    hardDeleteBatchData = batchDataCreate()
+    batchDataHardRemove(hardDeleteBatchData['success_ids'])

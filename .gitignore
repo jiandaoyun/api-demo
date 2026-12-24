@@ -11,3 +11,9 @@ bin/
 
 # java build
 target/
+
+# Python 运行缓存与构建产物
+__pycache__/
+*.py[cod]
+build/
+*.egg-info/

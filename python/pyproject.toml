@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jiandaoyun-api-demo"
+version = "1.0.0"
+description = "The Demo of FineX's API"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "ISC" }
+dependencies = [
+    "requests>=2.25.0",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: ISC License (ISCL)",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/jiandaoyun/api-demo"
+Repository = "https://github.com/jiandaoyun/api-demo"
+
+[tool.setuptools.packages.find]
+where = ["src"]
