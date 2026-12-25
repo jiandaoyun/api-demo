@@ -15,12 +15,12 @@ public class DeptCreateParam {
     /**
      * 父级部门编号 选填
      */
-    private Integer parent_no;
+    private Long parent_no;
 
     /**
      * 部门编号 选填
      */
-    private Integer dept_no;
+    private Long dept_no;
 
     public DeptCreateParam(String name) {
         this.name = name;
@@ -37,19 +37,19 @@ public class DeptCreateParam {
         this.name = name;
     }
 
-    public Integer getParent_no() {
+    public Long getParent_no() {
         return parent_no;
     }
 
-    public void setParent_no(Integer parent_no) {
+    public void setParent_no(Long parent_no) {
         this.parent_no = parent_no;
     }
 
-    public Integer getDept_no() {
+    public Long getDept_no() {
         return dept_no;
     }
 
-    public void setDept_no(Integer dept_no) {
+    public void setDept_no(Long dept_no) {
         this.dept_no = dept_no;
     }
 

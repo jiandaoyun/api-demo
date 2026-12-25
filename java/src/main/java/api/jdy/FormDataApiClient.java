@@ -175,6 +175,25 @@ public class FormDataApiClient extends ApiClient {
     }
 
     /**
+     * 硬删除多条数据接口
+     *
+     * @param removeParam - 删除参数
+     * @param version     - 版本
+     * @return status 和 success_count
+     */
+    public Map<String, Object> batchDataHardRemove(FormDataBatchRemoveParam removeParam, String version) throws Exception {
+        if (removeParam == null || !removeParam.isValid()) {
+            throw new RuntimeException("param lack!");
+        }
+        String path = this.generatePath(version, "batch_hard_delete");
+        Map<String, Object> data =
+                new ObjectMapper().convertValue(removeParam, new TypeReference<Map<String, Object>>() {
+                });
+        HttpRequestParam param = new HttpRequestParam(path, data);
+        return this.sendPostRequest(param);
+    }
+
+    /**
      * 修改多条数据接口
      *
      * @param updateParam - 更新数据的信息

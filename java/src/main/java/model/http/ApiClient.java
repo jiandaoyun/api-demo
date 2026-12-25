@@ -1,33 +1,36 @@
 package model.http;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.codec.Charsets;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
-import org.apache.http.client.methods.HttpRequestBase;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
 import org.apache.http.entity.mime.content.StringBody;
+import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
-import org.apache.http.impl.io.EmptyInputStream;
 import org.apache.http.message.BasicHeader;
-import org.apache.http.ssl.SSLContextBuilder;
+import org.apache.http.util.EntityUtils;
 import util.LimitUtil;
 
-import javax.net.ssl.SSLContext;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public abstract class ApiClient {
+
+    public static final int DEFAULT_TIMEOUT_MS = 5000;
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     /**
      * apiKey
@@ -86,7 +89,6 @@ public abstract class ApiClient {
         this.validVersionList = validVersionList;
     }
 
-
     /**
      * 生成 path
      *
@@ -119,46 +121,73 @@ public abstract class ApiClient {
         if (param == null || StringUtils.isBlank(param.getPath())) {
             throw new RuntimeException("缺失参数！");
         }
-        HttpClient client = getSSLHttpClient();
         Header[] headers = getHttpHeaders(this.getApiKey());
         String url = this.host + param.getPath();
-        HttpRequestBase request = new HttpPost(url);
+        HttpPost request = new HttpPost(url);
 
         // 请求参数
         if (param.getData() != null) {
-            ObjectMapper queryMap = new ObjectMapper();
-            HttpEntity entity = new StringEntity(queryMap.writeValueAsString(param.getData()), Charsets.UTF_8);
-            ((HttpPost) request).setEntity(entity);
+            HttpEntity entity = new StringEntity(OBJECT_MAPPER.writeValueAsString(param.getData()), StandardCharsets.UTF_8);
+            request.setEntity(entity);
         }
         // 设置请求头
         request.setHeaders(headers);
         // 限流阻塞
         LimitUtil.tryBeforeRun();
         // 发送请求并获取返回结果
-        HttpResponse response = client.execute(request);
-        // 返回状态码
-        int statusCode = response.getStatusLine().getStatusCode();
-        ObjectMapper mapper = new ObjectMapper();
-        Map<String, Object> result = new HashMap<>();
-        // 有部分接口直接返回 没有数据
-        // fix：不能用content-length大于0判断，response header为gzip编码方式的情况下为-1
-        if (!(response.getEntity().getContent() instanceof EmptyInputStream)) {
-            result = (Map<String, Object>) mapper.readValue(response.getEntity().getContent(), Object.class);
-        }
-        if (statusCode >= 400) {
-            throw new RuntimeException("请求错误，statusCode:" + statusCode + ",Error Code: " + result.get("code") + ", Error Msg: " + result.get("msg"));
-        } else {
-            // 处理返回结果
-            return result;
+        try (CloseableHttpClient client = getSSLHttpClient();
+             CloseableHttpResponse response = client.execute(request)) {
+            return handleResponse(response);
         }
     }
 
-    private static HttpClient getSSLHttpClient() throws Exception {
-        //信任所有
-        SSLContext sslContext =
-                new SSLContextBuilder().loadTrustMaterial(null, (chain, authType) -> true).build();
-        SSLConnectionSocketFactory sslsf = new SSLConnectionSocketFactory(sslContext);
-        return HttpClients.custom().setSSLSocketFactory(sslsf).build();
+    protected static RequestConfig buildDefaultRequestConfig() {
+        return RequestConfig.custom()
+                .setConnectTimeout(DEFAULT_TIMEOUT_MS)
+                .setConnectionRequestTimeout(DEFAULT_TIMEOUT_MS)
+                .setSocketTimeout(DEFAULT_TIMEOUT_MS)
+                .build();
+    }
+
+    /**
+     * 使用默认 HTTPS 证书校验与 5 秒请求超时
+     */
+    private static CloseableHttpClient getSSLHttpClient() {
+        return HttpClients.custom()
+                .setDefaultRequestConfig(buildDefaultRequestConfig())
+                .build();
+    }
+
+    /**
+     * 文件上传客户端：恢复默认 HTTPS 证书校验，仅设置连接超时，避免大文件上传触发读超时
+     */
+    private static CloseableHttpClient getFileUploadHttpClient() {
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectTimeout(DEFAULT_TIMEOUT_MS)
+                .setConnectionRequestTimeout(DEFAULT_TIMEOUT_MS)
+                .build();
+        return HttpClients.custom()
+                .setDefaultRequestConfig(requestConfig)
+                .build();
+    }
+
+    /**
+     * 解析 HTTP 响应，非 2xx/3xx 状态码抛出结构化 APIException
+     */
+    protected Map<String, Object> handleResponse(HttpResponse response) throws Exception {
+        int statusCode = response.getStatusLine().getStatusCode();
+        String reasonPhrase = response.getStatusLine().getReasonPhrase();
+        HttpEntity entity = response.getEntity();
+        String body = entity != null ? EntityUtils.toString(entity, StandardCharsets.UTF_8) : "";
+
+        if (statusCode >= 400) {
+            throw APIException.fromResponse(statusCode, body, reasonPhrase);
+        }
+        if (StringUtils.isBlank(body)) {
+            return new HashMap<>();
+        }
+        return OBJECT_MAPPER.readValue(body, new TypeReference<Map<String, Object>>() {
+        });
     }
 
     /**
@@ -174,7 +203,6 @@ public abstract class ApiClient {
     }
 
     public Map<String, Object> httpPostFile(String url, String token, File file) throws Exception {
-        HttpClient client = getSSLHttpClient();
         HttpPost httpPost = new HttpPost(url);
         MultipartEntityBuilder builder = MultipartEntityBuilder.create();
         httpPost.addHeader("token", token);
@@ -188,21 +216,9 @@ public abstract class ApiClient {
         // 限流阻塞
         LimitUtil.tryBeforeRun();
         // 发送请求并获取返回结果
-        HttpResponse response = client.execute(httpPost);
-        // 返回状态码
-        int statusCode = response.getStatusLine().getStatusCode();
-        ObjectMapper mapper = new ObjectMapper();
-        Map<String, Object> result = new HashMap<>();
-        // 有部分接口直接返回 没有数据
-        // fix：不能用content-length大于0判断，response header为gzip编码方式的情况下为-1
-        if (!(response.getEntity().getContent() instanceof EmptyInputStream)) {
-            result = (Map<String, Object>) mapper.readValue(response.getEntity().getContent(), Object.class);
-        }
-        if (statusCode >= 400) {
-            throw new RuntimeException("请求错误，statusCode:" + statusCode + ",Error Code: " + result.get("code") + ", Error Msg: " + result.get("msg"));
-        } else {
-            // 处理返回结果
-            return result;
+        try (CloseableHttpClient client = getFileUploadHttpClient();
+             CloseableHttpResponse response = client.execute(httpPost)) {
+            return handleResponse(response);
         }
     }
 }

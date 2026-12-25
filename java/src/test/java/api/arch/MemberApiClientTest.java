@@ -11,9 +11,12 @@ import org.mockito.ArgumentCaptor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
@@ -21,7 +24,7 @@ import static org.mockito.Mockito.spy;
  * 成员相关接口测试
  */
 public class MemberApiClientTest {
-    private static final Integer DEPT_NO = 1;
+    private static final Long DEPT_NO = 3000000000L;
     private static final String NAME = "name";
     private static final String USER_NAME = "user_name";
     private static final MemberApiClient memberApiClient = new MemberApiClient(HttpConstant.API_KEY, HttpConstant.HOST);
@@ -44,8 +47,11 @@ public class MemberApiClientTest {
         spyClient.userImport(paramList, null);
         HttpRequestParam httpRequestParam = argumentCaptor.getValue();
 
-        assertEquals("v5/corp/user/import", httpRequestParam.getPath());
+        assertEquals("v6/corp/user/import", httpRequestParam.getPath());
         assertEquals(Arrays.asList(createParam1, createParam2), httpRequestParam.getData().get("users"));
+
+        spyClient.userImport(paramList, "v5");
+        assertEquals("v5/corp/user/import", argumentCaptor.getValue().getPath());
     }
 
     @Test
@@ -58,7 +64,7 @@ public class MemberApiClientTest {
         spyClient.userBatchDelete(userNameList, null);
         HttpRequestParam httpRequestParam = argumentCaptor.getValue();
 
-        assertEquals("v5/corp/user/batch_delete", httpRequestParam.getPath());
+        assertEquals("v6/corp/user/batch_delete", httpRequestParam.getPath());
         assertEquals(userNameList, httpRequestParam.getData().get("usernames"));
     }
 
@@ -71,7 +77,7 @@ public class MemberApiClientTest {
         spyClient.userDelete(USER_NAME, null);
         HttpRequestParam httpRequestParam = argumentCaptor.getValue();
 
-        assertEquals("v5/corp/user/delete", httpRequestParam.getPath());
+        assertEquals("v6/corp/user/delete", httpRequestParam.getPath());
         assertEquals(USER_NAME, httpRequestParam.getData().get("username"));
     }
 
@@ -80,6 +86,9 @@ public class MemberApiClientTest {
     public void userUpdate() throws Exception {
         UserUpdateParam param = new UserUpdateParam(NAME + "_update", USER_NAME);
         param.setDepartmentList(Collections.singletonList(DEPT_NO));
+        Map<String, Object> ext = new HashMap<>();
+        ext.put("_widget_1", "val");
+        param.setExt(ext);
 
         MemberApiClient spyClient = spy(memberApiClient);
         ArgumentCaptor<HttpRequestParam> argumentCaptor = ArgumentCaptor.forClass(HttpRequestParam.class);
@@ -87,10 +96,22 @@ public class MemberApiClientTest {
         spyClient.userUpdate(param, null);
         HttpRequestParam httpRequestParam = argumentCaptor.getValue();
 
-        assertEquals("v5/corp/user/update", httpRequestParam.getPath());
+        assertEquals("v6/corp/user/update", httpRequestParam.getPath());
         assertEquals(NAME + "_update", httpRequestParam.getData().get("name"));
         assertEquals(Collections.singletonList(DEPT_NO), httpRequestParam.getData().get("departments"));
         assertEquals(USER_NAME, httpRequestParam.getData().get("username"));
+        assertEquals(ext, httpRequestParam.getData().get("ext"));
+
+        // 集成模式仅更新 ext 时，未设置的 name / departments 不应出现在请求体中
+        UserUpdateParam extOnlyParam = new UserUpdateParam(null, USER_NAME);
+        extOnlyParam.setExt(ext);
+        spyClient.userUpdate(extOnlyParam, null);
+        HttpRequestParam extOnlyReq = argumentCaptor.getValue();
+        assertEquals("v6/corp/user/update", extOnlyReq.getPath());
+        assertEquals(USER_NAME, extOnlyReq.getData().get("username"));
+        assertEquals(ext, extOnlyReq.getData().get("ext"));
+        assertFalse(extOnlyReq.getData().containsKey("name"));
+        assertFalse(extOnlyReq.getData().containsKey("departments"));
     }
 
     @Test
@@ -105,10 +126,13 @@ public class MemberApiClientTest {
         spyClient.userCreate(param, null);
         HttpRequestParam httpRequestParam = argumentCaptor.getValue();
 
-        assertEquals("v5/corp/user/create", httpRequestParam.getPath());
+        assertEquals("v6/corp/user/create", httpRequestParam.getPath());
         assertEquals(NAME, httpRequestParam.getData().get("name"));
         assertEquals(Collections.singletonList(DEPT_NO), httpRequestParam.getData().get("departments"));
         assertEquals(USER_NAME, httpRequestParam.getData().get("username"));
+
+        spyClient.userCreate(param, "v5");
+        assertEquals("v5/corp/user/create", argumentCaptor.getValue().getPath());
     }
 
     @Test
@@ -120,7 +144,26 @@ public class MemberApiClientTest {
         spyClient.userInfo(USER_NAME, null);
         HttpRequestParam httpRequestParam = argumentCaptor.getValue();
 
-        assertEquals("v5/corp/user/get", httpRequestParam.getPath());
+        assertEquals("v6/corp/user/get", httpRequestParam.getPath());
         assertEquals(USER_NAME, httpRequestParam.getData().get("username"));
+
+        spyClient.userInfo(USER_NAME, "v5");
+        assertEquals("v5/corp/user/get", argumentCaptor.getValue().getPath());
+    }
+
+    @Test
+    @DisplayName("test userFieldList")
+    public void userFieldList() throws Exception {
+        Map<String, Object> options = new HashMap<>();
+        options.put("locale", "zh_cn");
+
+        MemberApiClient spyClient = spy(memberApiClient);
+        ArgumentCaptor<HttpRequestParam> argumentCaptor = ArgumentCaptor.forClass(HttpRequestParam.class);
+        doReturn(null).when(spyClient).sendPostRequest(argumentCaptor.capture());
+        spyClient.userFieldList(options, null);
+        HttpRequestParam httpRequestParam = argumentCaptor.getValue();
+
+        assertEquals("v6/corp/user/field/list", httpRequestParam.getPath());
+        assertEquals("zh_cn", httpRequestParam.getData().get("locale"));
     }
 }

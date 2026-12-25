@@ -14,7 +14,7 @@ import java.util.Map;
  * 成员相关接口测试
  */
 public class MemberApiClientStarter {
-    private static final Integer DEPT_NO = 1;
+    private static final Long DEPT_NO = 1L;
 
     private static final String NAME = "name";
 
@@ -35,6 +35,8 @@ public class MemberApiClientStarter {
         userImport();
         // 批量删除用户
         userBatchDelete();
+        // 获取成员自定义字段列表
+        userFieldList();
     }
 
     private static void userImport() throws Exception {
@@ -81,5 +83,10 @@ public class MemberApiClientStarter {
     private static void userInfo() throws Exception {
         Map<String, Object> result = memberApiClient.userInfo(USER_NAME, null);
         System.out.println("userInfo result \n" + result);
+    }
+
+    private static void userFieldList() throws Exception {
+        Map<String, Object> result = memberApiClient.userFieldList(Collections.emptyMap(), null);
+        System.out.println("userFieldList result \n" + result);
     }
 }

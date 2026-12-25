@@ -21,7 +21,7 @@ public class LimitUtilThread implements Runnable {
         for (int i = 0; i < 15; i++) {
             try {
                 temp = System.currentTimeMillis();
-                deptApiClient.deptList(1, true, null);
+                deptApiClient.deptList(1L, true, null);
                 System.out.println(threadName + "第" + i + "次请求耗时 :" + (System.currentTimeMillis() - temp));
             } catch (Exception e) {
                 System.out.println(threadName + " error happens!" + e.getMessage());
