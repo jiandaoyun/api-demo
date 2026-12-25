@@ -17,3 +17,6 @@ __pycache__/
 *.py[cod]
 build/
 *.egg-info/
+
+# 本机工具运行状态
+/.local/

@@ -3,7 +3,7 @@
 * @author Thomas.Zhuang
 * @date 2022/06/14
 */
-using Src.Api.Jdy;
+using Src.Api.Arch;
 using Src.Base;
 
 namespace Test;
@@ -13,35 +13,39 @@ namespace Test;
 public class MemberTest
 {
     public static string username = "";
-    public static int rootDeptNo = 1;
+    public static long rootDeptNo = 1;
 
     private static MemberApiClient api = new MemberApiClient(Global.Host, Global.ApiKey);
 
     [Fact]
-    public async void Test1()
+    public async Task Test1()
     {
-        var option = new Dictionary<string, object>();
-        option.Add("hasChild", true);
+        var option = new Dictionary<string, object>
+        {
+            { "has_child", true }
+        };
         var deptMemberList = await api.deptMemberList(rootDeptNo, option);
         Assert.True(deptMemberList != null);
         Console.WriteLine(deptMemberList);
     }
 
     [Fact]
-    public async void Test2()
+    public async Task Test2()
     {
-        var option = new Dictionary<string, object>();
-        option.Add("username", "jiandaoyun");
+        var option = new Dictionary<string, object>
+        {
+            { "username", "jiandaoyun" }
+        };
         var user = await api.userCreate("小云", option);
         Assert.True(user != null);
         Assert.Equal("小云", user.Value.GetProperty("user").GetProperty("name").GetString());
         Assert.Equal("jiandaoyun", user.Value.GetProperty("user").GetProperty("username").GetString());
         Console.WriteLine(user);
-        username = user.Value.GetProperty("user").GetProperty("username").GetString();
+        username = user.Value.GetProperty("user").GetProperty("username").GetString() ?? "";
     }
 
     [Fact]
-    public async void Test3()
+    public async Task Test3()
     {
         var user = await api.userInfo(username);
         Assert.True(user != null);
@@ -51,10 +55,12 @@ public class MemberTest
     }
 
     [Fact]
-    public async void Test4()
+    public async Task Test4()
     {
-        var option = new Dictionary<string, object>();
-        option.Add("name", "小简");
+        var option = new Dictionary<string, object>
+        {
+            { "name", "小简" }
+        };
         var user = await api.userUpdate(username, option);
         Assert.True(user != null);
         Assert.Equal("小简", user.Value.GetProperty("user").GetProperty("name").GetString());
@@ -63,7 +69,15 @@ public class MemberTest
     }
 
     [Fact]
-    public async void Test5()
+    public async Task Test5()
+    {
+        var fields = await api.userFieldList();
+        Assert.True(fields != null);
+        Console.WriteLine(fields);
+    }
+
+    [Fact]
+    public async Task Test6()
     {
         var response = await api.userDelete(username);
         Assert.True(response != null);
@@ -71,7 +85,7 @@ public class MemberTest
     }
 
     [Fact]
-    public async void Test6()
+    public async Task Test7()
     {
         string[] usernames = { username };
         var response = await api.userBatchDelete(usernames);
@@ -80,9 +94,9 @@ public class MemberTest
     }
 
     [Fact]
-    public async void Test7()
+    public async Task Test8()
     {
-        Dictionary<string, object>[] users = { };
+        IDictionary<string, object>[] users = Array.Empty<IDictionary<string, object>>();
         var response = await api.userImport(users);
         Assert.True(response != null);
         Assert.Equal("success", response.Value.GetProperty("status").GetString());

@@ -13,26 +13,21 @@ namespace Test;
 [TestCaseOrderer("XUnit.Project.Orderers.AlphabeticalOrderer", "Test")]
 public class AppTest
 {
-    public static string appId = "";
-    public static string entryId = "";
-
     private static AppApiClient api = new AppApiClient(Global.Host, Global.ApiKey);
 
     [Fact]
-    public async void TestAppList()
+    public async Task TestAppList()
     {
         var appList = await api.appList(new Dictionary<string, object>());
         Assert.True(appList != null);
         Console.WriteLine(appList);
-        appId = appList.Value.GetProperty("apps")[0].GetProperty("app_id").GetString();
     }
 
-    [Fact]
-    public async void TestEntryList()
+    [RequiresConfigFact(typeof(Global), "未配置测试专用 Global.AppId，跳过 TestEntryList", nameof(Global.AppId))]
+    public async Task TestEntryList()
     {
-        var entryList = await api.entryList(appId, new Dictionary<string, object>());
+        var entryList = await api.entryList(Global.AppId, new Dictionary<string, object>());
         Assert.True(entryList != null);
-        entryId = entryList.Value.GetProperty("forms")[0].GetProperty("entry_id").GetString();
         Console.WriteLine(entryList);
     }
 }

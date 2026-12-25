@@ -16,6 +16,7 @@ public class ApiClient
     private readonly string apiKey;
     protected string version;
 
+    public HttpClient HttpClient { get; set; } = Global.DefaultHttpClient;
 
     public ApiClient(string host, string apiKey, string version = "")
     {
@@ -28,36 +29,66 @@ public class ApiClient
     {
         // 参数获取
         string? version = this.version;
-        if (option.ContainsKey("version"))
+        if (option.TryGetValue("version", out object? versionObj) && versionObj is string optVersion && !string.IsNullOrEmpty(optVersion))
         {
-            version = option["version"] as string;
+            version = optVersion;
         }
-        string? method = option["method"] as string;
-        string? path = option["path"] as string;
-        IDictionary<string, object>? payload = new Dictionary<string, object>();
-        if (option.ContainsKey("payload"))
+
+        string method = (option.TryGetValue("method", out object? methodObj) ? methodObj as string : null) ?? "POST";
+        string path = (option.TryGetValue("path", out object? pathObj) ? pathObj as string : null) ?? "";
+
+        IDictionary<string, object>? payload = null;
+        if (option.TryGetValue("payload", out object? payloadObj))
         {
-            payload = option["payload"] as IDictionary<string, object>;
+            payload = payloadObj as IDictionary<string, object>;
         }
-        IDictionary<string, string>? query = new Dictionary<string, string>(); ;
-        if (option.ContainsKey("query"))
+
+        IDictionary<string, string>? query = null;
+        if (option.TryGetValue("query", out object? queryObj))
         {
-            query = option["query"] as IDictionary<string, string>;
+            query = queryObj as IDictionary<string, string>;
         }
-        // 创建request
-        HttpRequestMessage request = new HttpRequestMessage(new HttpMethod(method), BuildRequestUrl($"{host}/{version}/{path}", BuildQuery(query)));
+
+        // 创建 request（统一处理 host、version、path 的斜杠）
+        string url = BuildRequestUrl(BuildEndpointUrl(this.host, version, path), BuildQuery(query));
+        using HttpRequestMessage request = new HttpRequestMessage(new HttpMethod(method.ToUpperInvariant()), url);
         request.Headers.Add("Authorization", $"Bearer {this.apiKey}");
-        if (payload != null && payload.Count > 0)
+        if (payload != null)
         {
-            // request.Headers.Add("Content-type", "application/json;charset=utf-8");
             request.Content = JsonContent.Create(payload);
         }
+
         // 频率校验
         Global.DefaultLimiter.TryBeforeRun();
-        // 发起http请求
-        var response = await Global.DefaultHttpClient.SendAsync(request);
-        // response.EnsureSuccessStatusCode();
-        return await JsonSerializer.DeserializeAsync<JsonElement>(response.Content.ReadAsStream());
+
+        // 发起 http 请求
+        using HttpResponseMessage response = await this.HttpClient.SendAsync(request);
+        string body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw ApiException.FromResponse(response.StatusCode, body, response.ReasonPhrase);
+        }
+
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        return JsonSerializer.Deserialize<JsonElement>(body);
+    }
+
+    public static string BuildEndpointUrl(string host, string? version, string? path)
+    {
+        string normalizedHost = (host ?? "").TrimEnd('/');
+        string normalizedVersion = (version ?? "").Trim('/');
+        string normalizedPath = (path ?? "").TrimStart('/');
+
+        if (string.IsNullOrEmpty(normalizedVersion))
+        {
+            return $"{normalizedHost}/{normalizedPath}";
+        }
+
+        return $"{normalizedHost}/{normalizedVersion}/{normalizedPath}";
     }
 
     public static string BuildQuery(IDictionary<string, string>? parameters)
@@ -81,8 +112,9 @@ public class ApiClient
                     query.Append("&");
                 }
 
-                query.Append(name);
+                query.Append(Uri.EscapeDataString(name));
                 query.Append("=");
+                query.Append(Uri.EscapeDataString(value));
                 hasParam = true;
             }
         }
