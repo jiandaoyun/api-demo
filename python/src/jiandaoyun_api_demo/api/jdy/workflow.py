@@ -25,7 +25,7 @@ class WorkflowApiClient(ApiClient):
         app_id: str 应用 id
         entry_id: str 表单 id
         data_id: str 数据 id
-        options: dict 可选参数，如 skip、limit
+        options: dict 可选参数，如 skip
         version: 版本
     """
 
@@ -116,7 +116,7 @@ class WorkflowApiClient(ApiClient):
     查询我的待办（v6）
     Arguments:
         username: str 成员编号
-        options: dict 可选参数，如 skip、limit、status
+        options: dict 可选参数，如 limit、task_id（上一页末条待办的 task_id）
         version: 版本
     """
 
@@ -135,7 +135,7 @@ class WorkflowApiClient(ApiClient):
         username: str 处理人成员编号
         instance_id: str 流程实例 id
         task_id: str 待办任务 id
-        options: dict 可选参数，如 comment、data
+        options: dict 可选参数，如 comment
         version: 版本
     """
 

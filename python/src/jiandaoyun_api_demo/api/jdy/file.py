@@ -19,11 +19,11 @@ class FileApiClient(ApiClient):
     Arguments:
         app_id: str 应用 id
         entry_id: str 表单 id
-        transaction_id: str 事务 id，选填；未传时自动生成，传入后可用于后续表单数据写入关联附件
         version: 版本
+        transaction_id: str 事务 id，选填；未传时自动生成，传入后可用于后续表单数据写入关联附件
     """
 
-    def uploadToken(self, app_id, entry_id, transaction_id=None, version=default_version):
+    def uploadToken(self, app_id, entry_id, version=default_version, transaction_id=None):
         path = HttpConstant.FORM_PATH.format(suffix='file/get_upload_token',
                                              version=self.getValidVersion(version))
         tid = transaction_id if transaction_id else generateTransactionId()

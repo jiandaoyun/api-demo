@@ -9,7 +9,7 @@ fileApiDemo = FileApiClient(HttpConstant.API_KEY, HttpConstant.HOST)
 
 # 测试 获取文件上传凭证和上传地址接口
 def uploadToken(transaction_id):
-    result = fileApiDemo.uploadToken(HttpConstant.APP_ID, HttpConstant.ENTRY_ID, transaction_id)
+    result = fileApiDemo.uploadToken(HttpConstant.APP_ID, HttpConstant.ENTRY_ID, transaction_id=transaction_id)
     print('uploadToken result:', result)
     return result
 

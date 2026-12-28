@@ -45,7 +45,7 @@ public class WorkflowApiClient extends ApiClient {
      * @param appId   - 应用 Id
      * @param entryId - 表单 Id
      * @param dataId  - 数据 Id
-     * @param options - 可选参数，如 skip、limit
+     * @param options - 可选参数，如 skip
      * @param version - 版本
      * @return 审批意见列表
      */
@@ -143,7 +143,7 @@ public class WorkflowApiClient extends ApiClient {
      * 查询我的待办（v6）
      *
      * @param username - 成员编号
-     * @param options  - 可选参数，如 skip、limit、status
+     * @param options  - 可选参数，如 limit、task_id（上一页末条待办的 task_id）
      * @param version  - 版本（仅支持 v6）
      * @return 待办列表
      */
@@ -164,7 +164,7 @@ public class WorkflowApiClient extends ApiClient {
      * @param username   - 处理人成员编号
      * @param instanceId - 流程实例 Id
      * @param taskId     - 待办任务 Id
-     * @param options    - 可选参数，如 comment、data
+     * @param options    - 可选参数，如 comment
      * @param version    - 版本
      * @return status
      */

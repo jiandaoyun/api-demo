@@ -7,10 +7,13 @@
 package jdy
 
 import (
-	"github.com/jiandaoyun/api-demo/go/base"
-	"github.com/jiandaoyun/api-demo/go/model"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"strings"
+
+	"github.com/jiandaoyun/api-demo/go/base"
+	"github.com/jiandaoyun/api-demo/go/model"
 )
 
 // WorkflowApiClient 流程Api
@@ -105,6 +108,30 @@ func (api *WorkflowApiClient) InstanceLogs(instanceId string, types []string, op
 		Payload: payload,
 	})
 	if err != nil {
+		return
+	}
+
+	// 该接口查询失败时服务端会以 HTTP 200 返回 {"status": false, "code": ..., "message": ...}
+	var errResp struct {
+		Status  *bool           `json:"status"`
+		Code    json.RawMessage `json:"code"`
+		Message string          `json:"message"`
+		Msg     string          `json:"msg"`
+	}
+	if json.Unmarshal(response, &errResp) == nil && errResp.Status != nil && !*errResp.Status {
+		var code int
+		if len(errResp.Code) > 0 {
+			_ = json.Unmarshal(errResp.Code, &code)
+		}
+		message := strings.TrimSpace(errResp.Message)
+		if message == "" {
+			message = strings.TrimSpace(errResp.Msg)
+		}
+		err = &base.APIError{
+			StatusCode: http.StatusOK,
+			Code:       code,
+			Message:    message,
+		}
 		return
 	}
 

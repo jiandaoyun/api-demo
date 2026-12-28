@@ -18,14 +18,14 @@ class TestWorkflowApi(unittest.TestCase):
     # 测试 查询流程实例审批意见
     @patch.object(workflowApiClient, 'send_post')
     def test_approval_comments(self, mock_send_post):
-        options = {'skip': 0, 'limit': 10}
+        options = {'skip': 0}
         workflowApiClient.approvalComments(HttpConstant.APP_ID, HttpConstant.ENTRY_ID, instance_id, options)
         request_param = mock_send_post.call_args[0][0]
         self.assertEqual(
             request_param.path,
             f"/v1/app/{HttpConstant.APP_ID}/entry/{HttpConstant.ENTRY_ID}/data/{instance_id}/approval_comments",
         )
-        self.assertEqual(request_param.data, {'skip': 0, 'limit': 10})
+        self.assertEqual(request_param.data, {'skip': 0})
 
     # 测试 查询流程实例信息（v6）
     @patch.object(workflowApiClient, 'send_post')
@@ -67,10 +67,10 @@ class TestWorkflowApi(unittest.TestCase):
     # 测试 查询我的待办（v6）
     @patch.object(workflowApiClient, 'send_post')
     def test_task_list(self, mock_send_post):
-        workflowApiClient.taskList(username, {'limit': 10})
+        workflowApiClient.taskList(username, {'limit': 10, 'task_id': task_id})
         request_param = mock_send_post.call_args[0][0]
         self.assertEqual(request_param.path, "/v6/workflow/task/list")
-        self.assertEqual(request_param.data, {'limit': 10, 'username': username})
+        self.assertEqual(request_param.data, {'limit': 10, 'task_id': task_id, 'username': username})
 
     # 测试 流程待办提交
     @patch.object(workflowApiClient, 'send_post')

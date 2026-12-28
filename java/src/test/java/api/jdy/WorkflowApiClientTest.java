@@ -38,7 +38,6 @@ public class WorkflowApiClientTest {
     public void approvalComments() throws Exception {
         Map<String, Object> options = new HashMap<>();
         options.put("skip", 0);
-        options.put("limit", 10);
 
         WorkflowApiClient spyClient = spy(workflowApiClient);
         ArgumentCaptor<HttpRequestParam> captor = ArgumentCaptor.forClass(HttpRequestParam.class);
@@ -49,7 +48,6 @@ public class WorkflowApiClientTest {
 
         assertEquals("v1/app/" + APP_ID + "/entry/" + ENTRY_ID + "/data/" + INSTANCE_ID + "/approval_comments", req.getPath());
         assertEquals(0, req.getData().get("skip"));
-        assertEquals(10, req.getData().get("limit"));
     }
 
     @Test
@@ -125,6 +123,7 @@ public class WorkflowApiClientTest {
     public void taskList() throws Exception {
         Map<String, Object> options = new HashMap<>();
         options.put("limit", 10);
+        options.put("task_id", TASK_ID);
 
         WorkflowApiClient spyClient = spy(workflowApiClient);
         ArgumentCaptor<HttpRequestParam> captor = ArgumentCaptor.forClass(HttpRequestParam.class);
@@ -136,6 +135,7 @@ public class WorkflowApiClientTest {
         assertEquals("v6/workflow/task/list", req.getPath());
         assertEquals(USERNAME, req.getData().get("username"));
         assertEquals(10, req.getData().get("limit"));
+        assertEquals(TASK_ID, req.getData().get("task_id"));
     }
 
     @Test
