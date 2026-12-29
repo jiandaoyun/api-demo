@@ -1,9 +1,12 @@
 package model.user;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
+import java.util.Map;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class UserCreateParam {
 
     private String name;
@@ -16,7 +19,12 @@ public class UserCreateParam {
     /**
      * 非必填
      */
-    private List<Integer> departments;
+    private List<Long> departments;
+
+    /**
+     * 非必填，成员自定义字段（v6）
+     */
+    private Map<String, Object> ext;
 
     public UserCreateParam() {
     }
@@ -42,12 +50,20 @@ public class UserCreateParam {
         this.username = username;
     }
 
-    public List<Integer> getDepartments() {
+    public List<Long> getDepartments() {
         return departments;
     }
 
-    public void setDepartments(List<Integer> departments) {
+    public void setDepartments(List<Long> departments) {
         this.departments = departments;
+    }
+
+    public Map<String, Object> getExt() {
+        return ext;
+    }
+
+    public void setExt(Map<String, Object> ext) {
+        this.ext = ext;
     }
 
     public boolean isValid() {
@@ -60,6 +76,7 @@ public class UserCreateParam {
                 "name='" + name + '\'' +
                 ", username='" + username + '\'' +
                 ", departments=" + departments +
+                ", ext=" + ext +
                 '}';
     }
 }

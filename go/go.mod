@@ -1,4 +1,4 @@
-module api-demo
+module github.com/jiandaoyun/api-demo/go
 
 go 1.17
 

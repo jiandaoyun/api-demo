@@ -150,4 +150,17 @@ export class FormDataApiClient extends ApiClient {
             }
         });
     }
+
+    /**
+     * 硬删除多条数据接口
+     */
+    async batchDataHardRemove(app_id, entry_id, data_ids) {
+        return await this.doRequest({
+            method: 'POST',
+            path: FORM_DATA_BASE_PATH + 'batch_hard_delete',
+            payload: {
+                app_id, entry_id, data_ids
+            }
+        });
+    }
 }

@@ -6,24 +6,31 @@
 
 using System.Text.Json;
 using Src.Base;
-using System.Text;
 
 namespace Src.Api.Jdy;
 
 public class FileApiClient : ApiClient
 {
-    private readonly static string[] validVersions = { "v1" };
-    private readonly static string defaultVersion = "v1";
+    private readonly static string[] validVersions = { "v1", "v5" };
+    private readonly static string defaultVersion = "v5";
+
+    public HttpClient UploadHttpClient { get; set; } = Global.UploadHttpClient;
+
     public FileApiClient(string host, string apiKey, string version = "") : base(host, apiKey, version)
     {
     }
 
-    public new async Task<JsonElement?> doRequest(IDictionary<string, object> option)
+    private void checkVersion()
     {
         if (Array.IndexOf(validVersions, base.version) == -1)
         {
             base.version = defaultVersion;
         }
+    }
+
+    public new async Task<JsonElement?> doRequest(IDictionary<string, object> option)
+    {
+        this.checkVersion();
         return await base.doRequest(option);
     }
 
@@ -32,12 +39,30 @@ public class FileApiClient : ApiClient
      */
     public async Task<JsonElement?> uploadToken(string appId, string entryId, string transactionId)
     {
-        IDictionary<string, object> requestOption = new Dictionary<string, object>();
-        requestOption.Add("method", "POST");
-        requestOption.Add("path", $"app/{appId}/entry/{entryId}/file/get_upload_token");
-        IDictionary<string, object> payload = new Dictionary<string, object>();
-        payload.Add("transaction_id", transactionId);
-        requestOption.Add("payload", payload);
+        this.checkVersion();
+        IDictionary<string, object> payload = new Dictionary<string, object>
+        {
+            { "transaction_id", transactionId }
+        };
+
+        string path;
+        if (base.version == "v1")
+        {
+            path = $"app/{appId}/entry/{entryId}/file/get_upload_token";
+        }
+        else
+        {
+            path = "app/entry/file/get_upload_token";
+            payload["app_id"] = appId;
+            payload["entry_id"] = entryId;
+        }
+
+        IDictionary<string, object> requestOption = new Dictionary<string, object>
+        {
+            { "method", "POST" },
+            { "path", path },
+            { "payload", payload }
+        };
         return await this.doRequest(requestOption);
     }
 
@@ -46,12 +71,22 @@ public class FileApiClient : ApiClient
      */
     public async Task<JsonElement?> uploadFile(string url, string token, FileStream file)
     {
-        MultipartFormDataContent formData = new MultipartFormDataContent();
+        using MultipartFormDataContent formData = new MultipartFormDataContent();
         formData.Add(new StringContent(token), "token");
-        formData.Add(new StreamContent(file), "file", file.Name);
-        // 发起http请求
-        var response = Global.DefaultHttpClient.PostAsync(url, formData).Result;
-        // response.EnsureSuccessStatusCode();
-        return await JsonSerializer.DeserializeAsync<JsonElement>(response.Content.ReadAsStream());
+        formData.Add(new StreamContent(file), "file", Path.GetFileName(file.Name));
+
+        using HttpResponseMessage response = await this.UploadHttpClient.PostAsync(url, formData);
+        string body = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw ApiException.FromResponse(response.StatusCode, body, response.ReasonPhrase);
+        }
+
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        return JsonSerializer.Deserialize<JsonElement>(body);
     }
 }

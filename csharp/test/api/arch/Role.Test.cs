@@ -3,7 +3,7 @@
 * @author Thomas.Zhuang
 * @date 2022/06/14
 */
-using Src.Api.Jdy;
+using Src.Api.Arch;
 using Src.Base;
 
 namespace Test;
@@ -15,7 +15,7 @@ public class RoleTest
     private static RoleApiClient api = new RoleApiClient(Global.Host, Global.ApiKey);
 
     [Fact]
-    public async void Test1()
+    public async Task Test1()
     {
         var roleList = await api.roleList(new Dictionary<string, object>());
         Assert.True(roleList != null);

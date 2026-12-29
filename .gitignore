@@ -3,7 +3,20 @@
 
 # node dependecies
 node_modules/
+dist/
 
 # c# build
 obj/
 bin/
+
+# java build
+target/
+
+# Python 运行缓存与构建产物
+__pycache__/
+*.py[cod]
+build/
+*.egg-info/
+
+# 本机工具运行状态
+/.local/

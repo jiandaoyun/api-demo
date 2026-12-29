@@ -7,12 +7,12 @@
 package arch
 
 import (
-	"api-demo/base"
-	"api-demo/model"
+	"github.com/jiandaoyun/api-demo/go/base"
+	"github.com/jiandaoyun/api-demo/go/model"
 	"encoding/json"
 )
 
-// CorpCoopApiClient 角色Api
+// CorpCoopApiClient 企业互联Api
 type CorpCoopApiClient struct {
 	*base.ApiClient
 }
@@ -20,31 +20,51 @@ type CorpCoopApiClient struct {
 func (api *CorpCoopApiClient) ValidVersion(version string) bool {
 	return map[string]bool{
 		"v4": true,
+		"v5": true,
 	}[version]
 }
 
 func (api *CorpCoopApiClient) DefaultVersion() string {
-	return "v4"
+	return "v5"
+}
+
+func (api *CorpCoopApiClient) checkVersion() {
+	if !api.ValidVersion(api.Version) {
+		api.Version = api.DefaultVersion()
+	}
 }
 
 // DoRequest 发送http请求
 func (api *CorpCoopApiClient) DoRequest(option *base.RequestOption) (responseBody []byte, err error) {
-	if !api.ValidVersion(api.Version) {
-		api.Version = api.DefaultVersion()
-	}
+	api.checkVersion()
 	return api.ApiClient.DoRequest(option)
 }
 
 // CorpCoopDepartList 列出我连接的企业
-func (api *CorpCoopApiClient) CorpCoopDepartList(options map[string]interface{}) (responseBody *model.DeptList, err error) {
-	payload, err := json.Marshal(options)
+func (api *CorpCoopApiClient) CorpCoopDepartList(options map[string]interface{}) (responseBody *model.CorpCoopDeptList, err error) {
+	var path string
+	api.checkVersion()
+
+	switch api.Version {
+	case "v4":
+		path = "corp_coop/guest/department_list"
+	case "v5":
+		path = "corp/guest/department/list"
+	}
+
+	requestData := make(map[string]interface{}, len(options))
+	for key, value := range options {
+		requestData[key] = value
+	}
+
+	payload, err := json.Marshal(requestData)
 	if err != nil {
 		return
 	}
 
 	response, err := api.DoRequest(&base.RequestOption{
 		Method:  "POST",
-		Path:    "corp_coop/guest/department_list",
+		Path:    path,
 		Payload: payload,
 	})
 	if err != nil {
@@ -56,15 +76,30 @@ func (api *CorpCoopApiClient) CorpCoopDepartList(options map[string]interface{})
 }
 
 // CorpCoopMemberList 列出我连接的企业对接人
-func (api *CorpCoopApiClient) CorpCoopMemberList(options map[string]interface{}) (responseBody *model.MemberList, err error) {
-	payload, err := json.Marshal(options)
+func (api *CorpCoopApiClient) CorpCoopMemberList(options map[string]interface{}) (responseBody *model.CorpCoopMemberList, err error) {
+	var path string
+	api.checkVersion()
+
+	switch api.Version {
+	case "v4":
+		path = "corp_coop/guest/member_list"
+	case "v5":
+		path = "corp/guest/user/list"
+	}
+
+	requestData := make(map[string]interface{}, len(options))
+	for key, value := range options {
+		requestData[key] = value
+	}
+
+	payload, err := json.Marshal(requestData)
 	if err != nil {
 		return
 	}
 
 	response, err := api.DoRequest(&base.RequestOption{
 		Method:  "POST",
-		Path:    "corp_coop/guest/member_list",
+		Path:    path,
 		Payload: payload,
 	})
 	if err != nil {
@@ -76,7 +111,17 @@ func (api *CorpCoopApiClient) CorpCoopMemberList(options map[string]interface{})
 }
 
 // CorpCoopUserInfo 列出我连接的企业对接人详细信息
-func (api *CorpCoopApiClient) CorpCoopUserInfo(username string) (responseBody *model.Member, err error) {
+func (api *CorpCoopApiClient) CorpCoopUserInfo(username string) (responseBody *model.CorpCoopMemberResponse, err error) {
+	var path string
+	api.checkVersion()
+
+	switch api.Version {
+	case "v4":
+		path = "corp_coop/guest/user_retrieve"
+	case "v5":
+		path = "corp/guest/user/get"
+	}
+
 	payload, err := json.Marshal(map[string]interface{}{
 		"username": username,
 	})
@@ -86,7 +131,7 @@ func (api *CorpCoopApiClient) CorpCoopUserInfo(username string) (responseBody *m
 
 	response, err := api.DoRequest(&base.RequestOption{
 		Method:  "POST",
-		Path:    "corp_coop/guest/user_retrieve",
+		Path:    path,
 		Payload: payload,
 	})
 	if err != nil {

@@ -7,8 +7,8 @@
 package arch
 
 import (
-	"api-demo/base"
-	"api-demo/model"
+	"github.com/jiandaoyun/api-demo/go/base"
+	"github.com/jiandaoyun/api-demo/go/model"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -27,7 +27,7 @@ func TestMemberApi(t *testing.T) {
 
 	t.Run("DeptMemberList", func(t *testing.T) {
 		deptMemberList, err := api.DeptMemberList(RootDeptNo, map[string]interface{}{
-			"hasChild": true,
+			"has_child": true,
 		})
 		if err != nil {
 			t.Error(err)
@@ -97,6 +97,17 @@ func TestMemberApi(t *testing.T) {
 			t.Error(err)
 		} else {
 			assert.Equal(t, "success", response.Status)
+		}
+	})
+
+	t.Run("UserFieldList", func(t *testing.T) {
+		fields, err := api.UserFieldList(map[string]interface{}{
+			"locale": "zh_cn",
+		})
+		if err != nil {
+			t.Error(err)
+		} else {
+			t.Log(base.JsonIndentString(fields))
 		}
 	})
 }

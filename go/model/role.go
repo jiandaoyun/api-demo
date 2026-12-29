@@ -12,7 +12,8 @@ type Role struct {
 	GroupNo     int    `json:"group_no"`
 	Name        string `json:"name"`
 	Type        int    `json:"type"`
-	IntegrateId string `json:"integrate_id"`
+	Status      int    `json:"status,omitempty"`
+	IntegrateId string `json:"integrate_id,omitempty"`
 }
 
 // RoleList 角色列表

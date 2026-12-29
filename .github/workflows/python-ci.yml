@@ -1,0 +1,121 @@
+name: Python CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'python/**'
+      - '.github/workflows/python-ci.yml'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'python/**'
+      - '.github/workflows/python-ci.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: '测试通过后发布到 PyPI'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install package and build tools
+        run: |
+          python -m pip install --upgrade pip build
+          python -m pip install -e .
+
+      - name: Run unit tests
+        run: python -m unittest discover -s test -p "*_test.py" -v
+
+      - name: Build sdist and wheel
+        run: python -m build --outdir ../dist-python
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package
+          path: dist-python/*
+          retention-days: 1
+
+  compat:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup Python 3.8
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+
+      - name: Download package artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package
+          path: dist-python
+
+      - name: Verify install and runtime on Python 3.8
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install dist-python/*.whl
+          python -c "
+          import sys
+          import jiandaoyun_api_demo
+
+          expected = [
+              'ApiClient', 'APIError', 'create_api_error', 'DEFAULT_TIMEOUT',
+              'Limiter', 'limiter', 'lock', 'HttpConstant',
+              'HttpRequestParam', 'generateTransactionId',
+              'AppApiClient', 'FormApiClient', 'FormDataApiClient', 'FileApiClient', 'WorkflowApiClient',
+              'DeptApiClient', 'MemberApiClient', 'ExternalMemberApiClient',
+              'RoleApiClient', 'RoleGroupApiClient', 'CorpCoopApiClient',
+              'CorpUsageApiClient', 'AuditLogApiClient',
+          ]
+          for name in expected:
+              assert hasattr(jiandaoyun_api_demo, name), f'Missing export: {name}'
+
+          err = jiandaoyun_api_demo.create_api_error(400, '{\"code\":8304,\"msg\":\"rate limit\"}')
+          assert isinstance(err, jiandaoyun_api_demo.APIError)
+          assert err.status_code == 400
+          assert err.code == 8304
+          assert err.message == 'rate limit'
+
+          client = jiandaoyun_api_demo.AppApiClient('key', 'https://api.jiandaoyun.com/api')
+          assert client.default_version == 'v5'
+          print('Python', sys.version.split()[0], 'compat verified:', len(expected), 'exports')
+          "
+
+  publish:
+    needs: [test, compat]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download package artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package
+          path: dist-python
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-python/

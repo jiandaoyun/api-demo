@@ -3,6 +3,7 @@ package model.user;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
+import java.util.Map;
 
 public class UserUpdateParam {
 
@@ -13,7 +14,12 @@ public class UserUpdateParam {
     /**
      * 非必填
      */
-    private List<Integer> departmentList;
+    private List<Long> departmentList;
+
+    /**
+     * 非必填，成员自定义字段（v6）
+     */
+    private Map<String, Object> ext;
 
     public UserUpdateParam() {
     }
@@ -39,24 +45,33 @@ public class UserUpdateParam {
         this.userName = userName;
     }
 
-    public List<Integer> getDepartmentList() {
+    public List<Long> getDepartmentList() {
         return departmentList;
     }
 
-    public void setDepartmentList(List<Integer> departmentList) {
+    public void setDepartmentList(List<Long> departmentList) {
         this.departmentList = departmentList;
     }
 
+    public Map<String, Object> getExt() {
+        return ext;
+    }
+
+    public void setExt(Map<String, Object> ext) {
+        this.ext = ext;
+    }
+
     public boolean isValid() {
-        return StringUtils.isNotBlank(this.getName()) && StringUtils.isNotBlank(this.getUserName());
+        return StringUtils.isNotBlank(this.getUserName());
     }
 
     @Override
     public String toString() {
-        return "UserCreateParam{" +
+        return "UserUpdateParam{" +
                 "name='" + name + '\'' +
                 ", userName='" + userName + '\'' +
                 ", departmentList=" + departmentList +
+                ", ext=" + ext +
                 '}';
     }
 }

@@ -1,5 +1,5 @@
-from src.api.arch.corp_coop import CorpCoopApiClient
-from src.constants.http_constant import HttpConstant
+from jiandaoyun_api_demo.api.arch.corp_coop import CorpCoopApiClient
+from jiandaoyun_api_demo.constants.http_constant import HttpConstant
 
 corpCoopApiClient = CorpCoopApiClient(HttpConstant.API_KEY, HttpConstant.HOST)
 

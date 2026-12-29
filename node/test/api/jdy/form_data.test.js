@@ -114,4 +114,15 @@ describe('form data api test', () => {
         expect(response.status).toEqual('success');
         expect(response['success_count']).toEqual(2);
     });
+
+    test('batchDataHardRemove', async () => {
+        const createResp = await api.batchDataCreate(APP_ID, ENTRY_ID, [data_for_create, data_for_create], {});
+        expect(createResp.status).toEqual('success');
+        expect(createResp['success_ids']).toBeTruthy();
+
+        const response = await api.batchDataHardRemove(APP_ID, ENTRY_ID, createResp['success_ids']);
+        console.log('batchDataHardRemove result:' + JSON.stringify(response));
+        expect(response.status).toEqual('success');
+        expect(response['success_count']).toEqual(2);
+    });
 });

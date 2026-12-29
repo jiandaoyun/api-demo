@@ -12,13 +12,12 @@ namespace Test;
 [TestCaseOrderer("XUnit.Project.Orderers.AlphabeticalOrderer", "Test")]
 public class FormTest
 {
-
     private static FormApiClient api = new FormApiClient(Global.Host, Global.ApiKey);
 
-    [Fact]
-    public async void Test1()
+    [RequiresConfigFact(typeof(Global), "未配置测试专用 Global.AppId / Global.EntryId，跳过 FormTest", nameof(Global.AppId), nameof(Global.EntryId))]
+    public async Task Test1()
     {
-        var formWidgets = await api.formWidgets(AppTest.appId, AppTest.entryId);
+        var formWidgets = await api.formWidgets(Global.AppId, Global.EntryId);
         Assert.True(formWidgets != null);
         Console.WriteLine(formWidgets);
     }

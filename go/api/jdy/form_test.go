@@ -7,7 +7,7 @@
 package jdy
 
 import (
-	"api-demo/base"
+	"github.com/jiandaoyun/api-demo/go/base"
 	"testing"
 )
 

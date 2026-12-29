@@ -6,79 +6,116 @@
 using System.Text.Json;
 using Src.Base;
 
-namespace Src.Api.Jdy;
+namespace Src.Api.Arch;
 
 public class RoleGroupApiClient : ApiClient
 {
-    private readonly static string[] validVersions = { "v2" };
-    private readonly static string defaultVersion = "v2";
+    private readonly static string[] validVersions = { "v2", "v5" };
+    private readonly static string defaultVersion = "v5";
+
     public RoleGroupApiClient(string host, string apiKey, string version = "") : base(host, apiKey, version)
     {
     }
 
-    public new async Task<JsonElement?> doRequest(IDictionary<string, object> option)
+    private void checkVersion()
     {
         if (Array.IndexOf(validVersions, base.version) == -1)
         {
             base.version = defaultVersion;
         }
+    }
+
+    public new async Task<JsonElement?> doRequest(IDictionary<string, object> option)
+    {
+        this.checkVersion();
         return await base.doRequest(option);
     }
 
-
     /**
-    * 角色组列表
-    */
-    public async Task<JsonElement?> roleGroupList(IDictionary<string, object> option)
+     * 角色组列表
+     */
+    public async Task<JsonElement?> roleGroupList(IDictionary<string, object>? option = null)
     {
-        IDictionary<string, object> requestOption = new Dictionary<string, object>();
-        requestOption.Add("method", "POST");
-        requestOption.Add("path", "role_group/list");
-        requestOption.Add("payload", option);
+        this.checkVersion();
+        IDictionary<string, object> payload = option != null
+            ? new Dictionary<string, object>(option)
+            : new Dictionary<string, object>();
+
+        string path = base.version == "v2" ? "role_group/list" : "corp/role_group/list";
+
+        IDictionary<string, object> requestOption = new Dictionary<string, object>
+        {
+            { "method", "POST" },
+            { "path", path },
+            { "payload", payload }
+        };
         return await this.doRequest(requestOption);
     }
 
     /**
-    * 创建角色组
-    */
+     * 创建角色组
+     */
     public async Task<JsonElement?> roleGroupCreate(string name)
     {
-        IDictionary<string, object> requestOption = new Dictionary<string, object>();
-        requestOption.Add("method", "POST");
-        requestOption.Add("path", "role_group/create");
-        IDictionary<string, object> payload = new Dictionary<string, object>();
-        payload.Add("name", name);
-        requestOption.Add("payload", payload);
-        return await this.doRequest(requestOption);
-    }
+        this.checkVersion();
+        string path = base.version == "v2" ? "role_group/create" : "corp/role_group/create";
 
+        IDictionary<string, object> payload = new Dictionary<string, object>
+        {
+            { "name", name }
+        };
 
-    /**
-    * 更新角色组
-    */
-    public async Task<JsonElement?> roleGroupUpdate(int roleGroupNo, string name)
-    {
-        IDictionary<string, object> requestOption = new Dictionary<string, object>();
-        requestOption.Add("method", "POST");
-        requestOption.Add("path", "role_group/update");
-        IDictionary<string, object> payload = new Dictionary<string, object>();
-        payload.Add("role_group_no", roleGroupNo);
-        payload.Add("name", name);
-        requestOption.Add("payload", payload);
+        IDictionary<string, object> requestOption = new Dictionary<string, object>
+        {
+            { "method", "POST" },
+            { "path", path },
+            { "payload", payload }
+        };
         return await this.doRequest(requestOption);
     }
 
     /**
-    * 删除自建角色组
-    */
-    public async Task<JsonElement?> roleGroupDelete(int roleGroupNo)
+     * 更新角色组
+     */
+    public async Task<JsonElement?> roleGroupUpdate(long roleGroupNo, string name)
     {
-        IDictionary<string, object> requestOption = new Dictionary<string, object>();
-        requestOption.Add("method", "POST");
-        requestOption.Add("path", "role_group/delete");
-        IDictionary<string, object> payload = new Dictionary<string, object>();
-        payload.Add("role_group_no", roleGroupNo);
-        requestOption.Add("payload", payload);
+        this.checkVersion();
+        string path = base.version == "v2" ? "role_group/update" : "corp/role_group/update";
+
+        IDictionary<string, object> payload = new Dictionary<string, object>
+        {
+            { "role_group_no", roleGroupNo },
+            { "name", name }
+        };
+
+        IDictionary<string, object> requestOption = new Dictionary<string, object>
+        {
+            { "method", "POST" },
+            { "path", path },
+            { "payload", payload }
+        };
+        return await this.doRequest(requestOption);
+    }
+
+    /**
+     * 删除自建角色组
+     */
+    public async Task<JsonElement?> roleGroupDelete(long roleGroupNo)
+    {
+        this.checkVersion();
+        string path = base.version == "v2" ? "role_group/delete" : "corp/role_group/delete";
+
+        IDictionary<string, object> payload = new Dictionary<string, object>
+        {
+            { "role_group_no", roleGroupNo }
+        };
+
+        IDictionary<string, object> requestOption = new Dictionary<string, object>
+        {
+            { "method", "POST" },
+            { "path", path },
+            { "payload", payload }
+        };
         return await this.doRequest(requestOption);
     }
 }

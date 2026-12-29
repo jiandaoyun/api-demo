@@ -8,8 +8,8 @@ import { ApiClient } from '../../base/api_client';
 import { DEPT_BASE_PATH, MEMBER_BASE_PATH } from '../../constants/http_constant';
 
 export class MemberApiClient extends ApiClient {
-    validVersions = ['v5'];
-    defaultVersion = 'v5';
+    validVersions = ['v5', 'v6'];
+    defaultVersion = 'v6';
 
     /**
      * check version
@@ -24,12 +24,14 @@ export class MemberApiClient extends ApiClient {
     /**
      * 获取部门成员（递归）
      */
-    async deptMemberList(dept_no, options) {
+    async deptMemberList(dept_no, options = {}) {
+        const hasChild = options?.hasChild ?? options?.has_child;
         return await this.doRequest({
+            version: 'v5',
             method: 'POST',
             path: DEPT_BASE_PATH + 'user/list',
             payload: {
-                has_child: options.hasChild,
+                has_child: hasChild,
                 dept_no
             }
         });
@@ -51,13 +53,13 @@ export class MemberApiClient extends ApiClient {
     /**
      * 创建成员
      */
-    async userCreate(name, options) {
+    async userCreate(name, options = {}) {
         return await this.doRequest({
             method: 'POST',
             path: MEMBER_BASE_PATH + 'create',
             payload: {
-                name,
-                ...options
+                ...options,
+                name
             }
         });
     }
@@ -65,13 +67,13 @@ export class MemberApiClient extends ApiClient {
     /**
      * 更新成员
      */
-    async userUpdate(username, options) {
+    async userUpdate(username, options = {}) {
         return await this.doRequest({
             method: 'POST',
             path: MEMBER_BASE_PATH + 'update',
             payload: {
-                username,
-                ...options
+                ...options,
+                username
             }
         });
     }
@@ -111,6 +113,20 @@ export class MemberApiClient extends ApiClient {
             path: MEMBER_BASE_PATH + 'import',
             payload: {
                 users
+            }
+        });
+    }
+
+    /**
+     * 获取成员自定义字段列表（v6）
+     */
+    async userFieldList(options = {}) {
+        return await this.doRequest({
+            version: 'v6',
+            method: 'POST',
+            path: MEMBER_BASE_PATH + 'field/list',
+            payload: {
+                ...options
             }
         });
     }

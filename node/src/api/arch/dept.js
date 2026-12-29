@@ -5,12 +5,11 @@
  */
 
 import { ApiClient } from '../../base/api_client';
-import { DEPT_BASE_PATH } from '../../constants/http_constant'
-
+import { DEPT_BASE_PATH } from '../../constants/http_constant';
 
 export class DeptApiClient extends ApiClient {
-    validVersions = ['v5'];
-    defaultVersion = 'v5';
+    validVersions = ['v5', 'v6'];
+    defaultVersion = 'v6';
 
     /**
      * check version
@@ -25,12 +24,14 @@ export class DeptApiClient extends ApiClient {
     /**
      * （递归）获取部门列表
      */
-    async deptList(deptNo, options) {
+    async deptList(deptNo, options = {}) {
+        const hasChild = options?.hasChild ?? options?.has_child;
         return await this.doRequest({
             method: 'POST',
             path: DEPT_BASE_PATH + 'list',
             payload: {
-                has_child: options.hasChild
+                dept_no: deptNo,
+                has_child: hasChild
             }
         });
     }
@@ -38,14 +39,16 @@ export class DeptApiClient extends ApiClient {
     /**
      * 创建部门
      */
-    async deptCreate(name, options) {
+    async deptCreate(name, options = {}) {
+        const parentNo = options?.parentNo ?? options?.parent_no;
+        const deptNo = options?.deptNo ?? options?.dept_no;
         return await this.doRequest({
             method: 'POST',
             path: DEPT_BASE_PATH + 'create',
             payload: {
                 name,
-                parent_no: options.parentNo,
-                dept_no: options.deptNo
+                parent_no: parentNo,
+                dept_no: deptNo
             }
         });
     }
@@ -53,14 +56,14 @@ export class DeptApiClient extends ApiClient {
     /**
      * 更新部门
      */
-    async deptUpdate(dept_no, name) {
+    async deptUpdate(dept_no, options = {}) {
+        const payload = typeof options === 'string'
+            ? { dept_no, name: options }
+            : { ...options, dept_no };
         return await this.doRequest({
             method: 'POST',
             path: DEPT_BASE_PATH + 'update',
-            payload: {
-                dept_no,
-                name
-            }
+            payload
         });
     }
 
@@ -69,6 +72,7 @@ export class DeptApiClient extends ApiClient {
      */
     async deptDelete(dept_no) {
         return await this.doRequest({
+            version: 'v5',
             method: 'POST',
             path: DEPT_BASE_PATH + 'delete',
             payload: {
@@ -95,10 +99,40 @@ export class DeptApiClient extends ApiClient {
      */
     async departmentImport(departments) {
         return await this.doRequest({
+            version: 'v5',
             method: 'POST',
             path: DEPT_BASE_PATH + 'import',
             payload: {
                 departments
+            }
+        });
+    }
+
+    /**
+     * 获取部门主管列表（v6）
+     */
+    async deptManagerGet(dept_no) {
+        return await this.doRequest({
+            version: 'v6',
+            method: 'POST',
+            path: DEPT_BASE_PATH + 'manager/get',
+            payload: {
+                dept_no
+            }
+        });
+    }
+
+    /**
+     * 设置部门主管（v6）
+     */
+    async deptManagerUpdate(dept_no, managers) {
+        return await this.doRequest({
+            version: 'v6',
+            method: 'POST',
+            path: DEPT_BASE_PATH + 'manager/update',
+            payload: {
+                dept_no,
+                managers
             }
         });
     }

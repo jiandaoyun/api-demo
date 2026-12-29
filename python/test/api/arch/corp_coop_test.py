@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
-from src.api.arch.corp_coop import CorpCoopApiClient
-from src.constants.http_constant import HttpConstant
+from jiandaoyun_api_demo.api.arch.corp_coop import CorpCoopApiClient
+from jiandaoyun_api_demo.constants.http_constant import HttpConstant
 
 dept_no = 6
 corpCoopApiClient = CorpCoopApiClient(HttpConstant.API_KEY, HttpConstant.HOST)

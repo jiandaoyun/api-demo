@@ -15,7 +15,7 @@ const username = 'jianDaoYun';
 const name = '小云';
 
 describe('member api test', () => {
-    const api = new MemberApiClient(API_KEY, HOST, 'v5');
+    const api = new MemberApiClient(API_KEY, HOST, 'v6');
 
     test('deptMemberList', async () => {
         const deptMemberList = await api.deptMemberList(RootDeptNo, {
@@ -74,5 +74,11 @@ describe('member api test', () => {
         const response = await api.userBatchDelete([username + '_import']);
         console.log('userBatchDelete result:' + JSON.stringify(response));
         expect(response.status).toEqual('success');
+    });
+
+    test('userFieldList', async () => {
+        const response = await api.userFieldList({});
+        console.log('userFieldList result:' + JSON.stringify(response));
+        expect(Array.isArray(response.fields)).toBe(true);
     });
 });

@@ -53,6 +53,10 @@ public class FormDataApiClientStarter {
         batchDataUpdate();
         // 删除多条数据接口
         batchDataRemove();
+
+        // 硬删除多条数据接口
+        batchDataCreate();
+        batchDataHardRemove();
     }
 
     private static void batchDataUpdate() throws Exception {
@@ -75,6 +79,13 @@ public class FormDataApiClientStarter {
                 dataIdList);
         Map<String, Object> result = formDataApiClient.batchDataRemove(param, null);
         System.out.println("batchDataRemove result \n" + result);
+    }
+
+    private static void batchDataHardRemove() throws Exception {
+        FormDataBatchRemoveParam param = new FormDataBatchRemoveParam(APP_ID, ENTRY_ID,
+                dataIdList);
+        Map<String, Object> result = formDataApiClient.batchDataHardRemove(param, null);
+        System.out.println("batchDataHardRemove result \n" + result);
     }
 
     private static void batchDataQuery() throws Exception {

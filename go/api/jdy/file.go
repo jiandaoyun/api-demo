@@ -7,16 +7,16 @@
 package jdy
 
 import (
-	"api-demo/base"
-	"api-demo/model"
 	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"mime/multipart"
 	"net/http"
 	"os"
+
+	"github.com/jiandaoyun/api-demo/go/base"
+	"github.com/jiandaoyun/api-demo/go/model"
 )
 
 // FileApiClient 文件Api
@@ -27,33 +27,57 @@ type FileApiClient struct {
 func (api *FileApiClient) ValidVersion(version string) bool {
 	return map[string]bool{
 		"v1": true,
+		"v5": true,
 	}[version]
 }
 
 func (api *FileApiClient) DefaultVersion() string {
-	return "v1"
+	return "v5"
+}
+
+func (api *FileApiClient) checkVersion() {
+	if !api.ValidVersion(api.Version) {
+		api.Version = api.DefaultVersion()
+	}
 }
 
 // DoRequest 发送http请求
 func (api *FileApiClient) DoRequest(option *base.RequestOption) (responseBody []byte, err error) {
-	if !api.ValidVersion(api.Version) {
-		api.Version = api.DefaultVersion()
-	}
+	api.checkVersion()
 	return api.ApiClient.DoRequest(option)
 }
 
 // UploadToken 获取文件上传凭证和上传地址接口
 func (api *FileApiClient) UploadToken(appId, entryId, transactionId string) (responseBody *model.TokenAndURLList, err error) {
-	payload, err := json.Marshal(map[string]interface{}{
-		"transaction_id": transactionId,
-	})
-	if err != nil {
-		return
+	var path string
+	var payload []byte
+
+	api.checkVersion()
+	switch api.Version {
+	case "v1":
+		path = fmt.Sprintf("app/%s/entry/%s/file/get_upload_token", appId, entryId)
+		payload, err = json.Marshal(map[string]interface{}{
+			"transaction_id": transactionId,
+		})
+		if err != nil {
+			return
+		}
+	case "v5":
+		path = "app/entry/file/get_upload_token"
+		// 参数app_id和entry_id放入body
+		payload, err = json.Marshal(map[string]interface{}{
+			"transaction_id": transactionId,
+			"app_id":         appId,
+			"entry_id":       entryId,
+		})
+		if err != nil {
+			return
+		}
 	}
 
 	response, err := api.DoRequest(&base.RequestOption{
 		Method:  "POST",
-		Path:    fmt.Sprintf("app/%s/entry/%s/file/get_upload_token", appId, entryId),
+		Path:    path,
 		Payload: payload,
 	})
 	if err != nil {
@@ -92,13 +116,13 @@ func (api *FileApiClient) UploadFile(url, token string, file *os.File) (response
 	}
 	defer response.Body.Close()
 
-	r, err := ioutil.ReadAll(response.Body)
+	r, err := io.ReadAll(response.Body)
 	if err != nil {
 		return
 	}
 
 	if response.StatusCode != http.StatusOK {
-		err = fmt.Errorf("request fail, response code: %d, response body: %s", response.StatusCode, string(r))
+		err = base.NewAPIError(response.StatusCode, r)
 		return
 	}
 

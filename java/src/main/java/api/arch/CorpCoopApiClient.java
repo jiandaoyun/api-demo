@@ -37,7 +37,7 @@ public class CorpCoopApiClient extends ApiClient {
      * @param deptNo - 部门编号 可为null
      * @return 我连接的企业
      */
-    public Map<String, Object> corpCoopDepartList(Integer deptNo, String version) throws Exception {
+    public Map<String, Object> corpCoopDepartList(Long deptNo, String version) throws Exception {
         String path = this.generatePath(version, "department/list");
         // 请求参数
         Map<String, Object> data = new HashMap<>();
@@ -52,7 +52,7 @@ public class CorpCoopApiClient extends ApiClient {
      * @param deptNo - 部门编号 可为null
      * @return 我连接的企业对接人
      */
-    public Map<String, Object> corpCoopMemberList(Integer deptNo, String version) throws Exception {
+    public Map<String, Object> corpCoopMemberList(Long deptNo, String version) throws Exception {
         String path = this.generatePath(version, "user/list");
         // 请求参数
         Map<String, Object> data = new HashMap<>();

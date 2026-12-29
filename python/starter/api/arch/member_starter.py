@@ -1,7 +1,7 @@
-from src.model.user.user_create_param import UserCreateParam
-from src.model.user.user_update_param import UserUpdateParam
-from src.api.arch.member import MemberApiClient
-from src.constants.http_constant import HttpConstant
+from jiandaoyun_api_demo.model.user.user_create_param import UserCreateParam
+from jiandaoyun_api_demo.model.user.user_update_param import UserUpdateParam
+from jiandaoyun_api_demo.api.arch.member import MemberApiClient
+from jiandaoyun_api_demo.constants.http_constant import HttpConstant
 import random
 
 memberApiClient = MemberApiClient(HttpConstant.API_KEY, HttpConstant.HOST)
@@ -37,7 +37,8 @@ def userInfo():
 
 def userUpdate():
     user_update_param = UserUpdateParam(name, user_name)
-    user_update_param.setDepartments([101, 201])
+    # 复用创建成员时的有效部门，避免示例部门编号在当前企业中不存在。
+    user_update_param.setDepartments([deptNo])
     user_update_param.setName(name + '_update')
     result = memberApiClient.userUpdate(user_update_param)
     print('userUpdate result:', result)
@@ -57,7 +58,12 @@ def userImport():
 
 def userBatchDelete():
     result = memberApiClient.userBatchDelete([user_create_param.username])
-    print('userDelete result:', result)
+    print('userBatchDelete result:', result)
+
+
+def userFieldList():
+    result = memberApiClient.userFieldList({})
+    print('userFieldList result:', result)
 
 
 if __name__ == '__main__':
@@ -68,3 +74,4 @@ if __name__ == '__main__':
     userDelete()
     userImport()
     userBatchDelete()
+    userFieldList()

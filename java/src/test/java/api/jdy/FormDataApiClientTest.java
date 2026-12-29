@@ -87,6 +87,23 @@ public class FormDataApiClientTest {
     }
 
     @Test
+    @DisplayName("test batchDataHardRemove")
+    public void batchDataHardRemove() throws Exception {
+        FormDataBatchRemoveParam param = new FormDataBatchRemoveParam(APP_ID, ENTRY_ID, dataIdList);
+
+        FormDataApiClient spyClient = spy(formDataApiClient);
+        ArgumentCaptor<HttpRequestParam> argumentCaptor = ArgumentCaptor.forClass(HttpRequestParam.class);
+        doReturn(null).when(spyClient).sendPostRequest(argumentCaptor.capture());
+        spyClient.batchDataHardRemove(param, null);
+        HttpRequestParam httpRequestParam = argumentCaptor.getValue();
+
+        assertEquals("v5/app/entry/data/batch_hard_delete", httpRequestParam.getPath());
+        assertEquals(APP_ID, httpRequestParam.getData().get("app_id"));
+        assertEquals(ENTRY_ID, httpRequestParam.getData().get("entry_id"));
+        assertEquals(dataIdList, httpRequestParam.getData().get("data_ids"));
+    }
+
+    @Test
     @DisplayName("test batchDataQuery")
     public void batchDataQuery() throws Exception {
         FormDataQueryParam param = new FormDataQueryParam(APP_ID, ENTRY_ID);

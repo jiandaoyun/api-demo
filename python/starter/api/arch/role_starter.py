@@ -1,6 +1,6 @@
-from src.model.role.role_list_query_param import RoleListQueryParam
-from src.api.arch.role import RoleApiClient
-from src.constants.http_constant import HttpConstant
+from jiandaoyun_api_demo.model.role.role_list_query_param import RoleListQueryParam
+from jiandaoyun_api_demo.api.arch.role import RoleApiClient
+from jiandaoyun_api_demo.constants.http_constant import HttpConstant
 
 roleApiClient = RoleApiClient(HttpConstant.API_KEY, HttpConstant.HOST)
 

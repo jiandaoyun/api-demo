@@ -23,11 +23,11 @@ public class CorpCoopApiClientTest {
         CorpCoopApiClient spyClient = spy(corpCoopApiClient);
         ArgumentCaptor<HttpRequestParam> argumentCaptor = ArgumentCaptor.forClass(HttpRequestParam.class);
         doReturn(null).when(spyClient).sendPostRequest(argumentCaptor.capture());
-        spyClient.corpCoopDepartList(6, null);
+        spyClient.corpCoopDepartList(6L, null);
         HttpRequestParam httpRequestParam = argumentCaptor.getValue();
 
         assertEquals("v5/corp/guest/department/list", httpRequestParam.getPath());
-        assertEquals(6, httpRequestParam.getData().get("dept_no"));
+        assertEquals(6L, httpRequestParam.getData().get("dept_no"));
     }
 
     @Test
@@ -36,11 +36,11 @@ public class CorpCoopApiClientTest {
         CorpCoopApiClient spyClient = spy(corpCoopApiClient);
         ArgumentCaptor<HttpRequestParam> argumentCaptor = ArgumentCaptor.forClass(HttpRequestParam.class);
         doReturn(null).when(spyClient).sendPostRequest(argumentCaptor.capture());
-        spyClient.corpCoopMemberList(6, null);
+        spyClient.corpCoopMemberList(6L, null);
         HttpRequestParam httpRequestParam = argumentCaptor.getValue();
 
         assertEquals("v5/corp/guest/user/list", httpRequestParam.getPath());
-        assertEquals(6, httpRequestParam.getData().get("dept_no"));
+        assertEquals(6L, httpRequestParam.getData().get("dept_no"));
     }
 
     @Test

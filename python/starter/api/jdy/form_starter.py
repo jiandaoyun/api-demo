@@ -1,5 +1,5 @@
-from src.constants.http_constant import HttpConstant
-from src.api.jdy.form import FormApiClient
+from jiandaoyun_api_demo.constants.http_constant import HttpConstant
+from jiandaoyun_api_demo.api.jdy.form import FormApiClient
 
 formApiClient = FormApiClient(HttpConstant.API_KEY, HttpConstant.HOST)
 
