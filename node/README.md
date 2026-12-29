@@ -10,7 +10,7 @@
 ## 安装
 
 ```shell
-npm install jiandaoyun-api-demo
+npm install @jiandaoyun/api-demo
 ```
 
 ## 目录结构
@@ -29,9 +29,9 @@ npm install jiandaoyun-api-demo
 在简道云开放平台获取 `API_KEY` 后，初始化对应模块的客户端即可发起调用。第 3 个参数 `version` 省略时默认使用该客户端支持的最新版本，也可按需显式指定支持的旧版本。
 
 ```js
-const { AppApiClient, APIError } = require('jiandaoyun-api-demo');
+const { AppApiClient, APIError } = require('@jiandaoyun/api-demo');
 // ESM 项目也可使用：
-// import { AppApiClient, APIError } from 'jiandaoyun-api-demo';
+// import { AppApiClient, APIError } from '@jiandaoyun/api-demo';
 
 async function main() {
     const client = new AppApiClient('YOUR_API_KEY', 'https://api.jiandaoyun.com/api');
