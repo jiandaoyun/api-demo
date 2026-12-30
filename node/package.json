@@ -1,5 +1,5 @@
 {
-  "name": "jiandaoyun-api-demo",
+  "name": "@jiandaoyun/api-demo",
   "version": "1.0.0",
   "description": "The Demo of FineX's API",
   "main": "dist/index.js",

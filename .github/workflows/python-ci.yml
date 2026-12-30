@@ -55,7 +55,8 @@ jobs:
 
   compat:
     needs: test
-    runs-on: ubuntu-latest
+    # setup-python 未提供 Ubuntu 26.04 的 Python 3.8 x64 安装包。
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Setup Python 3.8
